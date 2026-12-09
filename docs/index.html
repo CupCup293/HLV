@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Скачать файлы</title>
+  <style>
+    :root { font: 16px system-ui, sans-serif; color: #182521; background: #eef3f0; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; min-height: 100dvh; margin: 0; padding: 1.25rem; display: grid; place-items: center; }
+    main { width: min(100%, 25rem); padding: clamp(1.25rem, 6vw, 2.5rem); background: white; border: 1px solid #d8e3dd; border-radius: 1rem; }
+    h1 { margin: 0 0 1.5rem; font-size: 1.75rem; letter-spacing: -.025em; }
+    form:not([hidden]) { display: grid; gap: .625rem; }
+    input, button { min-height: 3rem; border-radius: .625rem; padding: .625rem .875rem; font: inherit; }
+    input { width: 100%; border: 1px solid #75877d; color: inherit; }
+    button { border: 0; background: #174936; color: white; cursor: pointer; font-weight: 650; }
+    button:hover { background: #226148; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #407e67; outline-offset: 3px; }
+    p, ul { margin: 0; }
+    #status:not(:empty), ul:not(:empty) { margin-top: 1rem; }
+    #status.error { color: #a2282d; }
+    ul { padding-left: 1.25rem; overflow-wrap: anywhere; }
+    li + li { margin-top: .65rem; }
+    a { color: #174936; }
+  </style>
+  <script src="catalog.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Скачать файлы</h1>
+    <form>
+      <label for="password">Пароль</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Скачать</button>
+    </form>
+    <p id="status" role="status" tabindex="-1"></p>
+    <ul aria-label="Доступные файлы"></ul>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const password = document.querySelector('#password');
+    const submit = form.querySelector('button');
+    const status = document.querySelector('#status');
+    const list = document.querySelector('ul');
+    const decode = (base64) => Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.textContent = '';
+      status.classList.remove('error');
+      password.removeAttribute('aria-invalid');
+
+      try {
+        const { salt, iv, ciphertext } = globalThis.encryptedCatalog;
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw', new TextEncoder().encode(password.value), 'PBKDF2', false, ['deriveKey']
+        );
+        const key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', hash: 'SHA-256', salt: decode(salt), iterations: 600000 },
+          keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+        );
+        const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv) }, key, decode(ciphertext));
+        const files = JSON.parse(new TextDecoder().decode(plaintext));
+
+        for (const { name, contents } of files) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.download = name;
+          link.href = URL.createObjectURL(new Blob([decode(contents)], { type: 'application/octet-stream' }));
+          link.textContent = name;
+          item.append(link);
+          list.append(item);
+        }
+
+        password.value = '';
+        form.hidden = true;
+        status.textContent = files.length ? 'Выберите файл.' : 'Файлов пока нет.';
+        status.focus();
+      } catch (error) {
+        status.classList.add('error');
+        if (error.name === 'OperationError') {
+          status.textContent = 'Неверный пароль.';
+          password.setAttribute('aria-invalid', 'true');
+          password.select();
+        } else {
+          status.textContent = 'Не удалось открыть список файлов.';
+        }
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
