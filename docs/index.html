@@ -40,6 +40,9 @@
     const list = document.querySelector('ul');
     const decode = (base64) => Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
     const encoder = new TextEncoder();
+    const payloadRoot = location.hostname === 'cupcup293.github.io'
+      ? 'https://raw.githubusercontent.com/CupCup293/HLV/main/'
+      : '../';
 
     async function downloadFile(file, key) {
       const buttons = list.querySelectorAll('.file');
@@ -50,7 +53,7 @@
         const chunks = [];
         let received = 0;
         for (const part of file.parts) {
-          const response = await fetch(part);
+          const response = await fetch(payloadRoot + part);
           if (!response.ok) throw new Error('Download failed');
           const ciphertext = new Uint8Array(await response.arrayBuffer());
           const chunk = await crypto.subtle.decrypt(

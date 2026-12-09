@@ -20,12 +20,13 @@ const key = await webcrypto.subtle.deriveKey(
 const encode = (data) => Buffer.from(data).toString('base64');
 const batch = Buffer.from(webcrypto.getRandomValues(new Uint8Array(16))).toString('hex');
 const docs = new URL('./docs/', import.meta.url);
+const root = new URL('./', import.meta.url);
 const folder = 'payload/' + batch + '/';
 const paths = process.argv.slice(2);
 const files = [];
 const chunkSize = 32 * 1024 * 1024;
 
-if (paths.length) await mkdir(new URL(folder, docs), { recursive: true });
+if (paths.length) await mkdir(new URL(folder, root), { recursive: true });
 
 let partNumber = 0;
 for (const path of paths) {
@@ -40,7 +41,7 @@ for (const path of paths) {
       const ciphertext = await webcrypto.subtle.encrypt(
         { name: 'AES-GCM', iv, additionalData: encoder.encode(part) }, key, chunk
       );
-      await writeFile(new URL(part, docs), [iv, new Uint8Array(ciphertext)]);
+      await writeFile(new URL(part, root), [iv, new Uint8Array(ciphertext)]);
       parts.push(part);
       bytesRead += chunk.byteLength;
     }
