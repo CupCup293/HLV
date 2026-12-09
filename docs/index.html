@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Скачать файлы</title>
   <style>
-    :root { font: 16px system-ui, sans-serif; color: #182521; background: #eef3f0; }
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #f5f5f5; background: #000; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; min-height: 100dvh; margin: 0; padding: 1.25rem; display: grid; place-items: center; }
-    main { width: min(100%, 25rem); padding: clamp(1.25rem, 6vw, 2.5rem); background: white; border: 1px solid #d8e3dd; border-radius: 1rem; }
+    main { width: min(100%, 25rem); padding: clamp(1.25rem, 6vw, 2.5rem); background: #111; border: 1px solid #383838; border-radius: 1rem; }
     h1 { margin: 0 0 1.5rem; font-size: 1.75rem; letter-spacing: -.025em; }
     form:not([hidden]) { display: grid; gap: .625rem; }
     input, button { min-height: 3rem; border-radius: .625rem; padding: .625rem .875rem; font: inherit; }
-    input { width: 100%; border: 1px solid #75877d; color: inherit; }
-    button { border: 0; background: #174936; color: white; cursor: pointer; font-weight: 650; }
-    button:hover { background: #226148; }
+    input { width: 100%; border: 1px solid #737373; background: #191919; color: inherit; }
+    button { border: 0; background: #f5f5f5; color: #111; cursor: pointer; font-weight: 650; }
+    button:hover { background: #ddd; }
     button:disabled { opacity: .65; cursor: wait; }
-    :focus-visible { outline: 3px solid #407e67; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #bcbcbc; outline-offset: 3px; }
     p, ul { margin: 0; }
     #status:not(:empty), ul:not(:empty) { margin-top: 1rem; }
-    #status.error { color: #a2282d; }
+    #status.error { color: #ff9696; }
     ul { padding-left: 1.25rem; overflow-wrap: anywhere; }
     li + li { margin-top: .65rem; }
-    a { color: #174936; }
+    a { color: #ddd; }
   </style>
   <script src="catalog.js"></script>
 </head>
